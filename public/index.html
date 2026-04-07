@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aptitude Quiz</title>
+    <meta name="description" content="Aptitude Quiz - Test your knowledge in Arithmetic, Logical Reasoning, and Coding">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Registration Screen -->
+    <div id="registration-screen" class="screen active">
+        <div class="form-container">
+            <div class="form-header">
+                <div class="form-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </div>
+                <h1>Aptitude Quiz</h1>
+                <p class="form-subtitle">Test your knowledge in Arithmetic, Reasoning & Coding</p>
+                <div class="quiz-meta">
+                    <span class="meta-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> 18 Questions</span>
+                    <span class="meta-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 18 Minutes</span>
+                </div>
+            </div>
+            <form id="registration-form" autocomplete="off">
+                <div class="input-group">
+                    <label for="user-name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="user-name" placeholder="Enter your full name" required>
+                </div>
+                <div class="input-group">
+                    <label for="user-email">Email Address <span class="required">*</span></label>
+                    <input type="email" id="user-email" placeholder="Enter your email address" required>
+                </div>
+                <div class="input-group">
+                    <label for="user-contact">Contact Number <span class="required">*</span></label>
+                    <input type="tel" id="user-contact" placeholder="Enter your contact number" required>
+                </div>
+                <div class="form-rules">
+                    <h3>📋 Instructions</h3>
+                    <ul>
+                        <li>The quiz contains <strong>18 questions</strong> with a <strong>18-minute</strong> time limit.</li>
+                        <li>The quiz will <strong>auto-submit</strong> when time runs out.</li>
+                        <li>You <strong>cannot retake</strong> the quiz once submitted.</li>
+                        <li>Do <strong>not refresh</strong> or close the browser during the quiz.</li>
+                        <li>Each question has <strong>4 options</strong>. Select the best answer.</li>
+                    </ul>
+                </div>
+                <button type="submit" id="start-quiz-btn" class="btn-primary">Start Quiz</button>
+                <p id="reg-error" class="error-text"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-topbar">
+            <div class="topbar-left">
+                <span class="quiz-title">Aptitude Quiz</span>
+            </div>
+            <div class="topbar-center">
+                <div class="progress-info">
+                    <span id="progress-text">Question 1 of 18</span>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="timer" id="timer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span id="timer-display">18:00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-body">
+            <div class="question-container" id="question-container">
+                <!-- Questions rendered here by JS -->
+            </div>
+
+            <div class="quiz-navigation">
+                <div class="nav-dots" id="nav-dots">
+                    <!-- Navigation dots rendered by JS -->
+                </div>
+                <div class="nav-buttons">
+                    <button id="prev-btn" class="btn-nav" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        Previous
+                    </button>
+                    <button id="next-btn" class="btn-nav">
+                        Next
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <button id="submit-btn" class="btn-submit" style="display:none;">Submit Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="success-screen" class="screen">
+        <div class="success-container">
+            <div class="success-checkmark">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+            <h1>Response Recorded</h1>
+            <p>Your quiz has been submitted successfully.</p>
+            <p class="success-sub">Thank you for completing the assessment.</p>
+        </div>
+    </div>
+
+    <!-- Confirm Submit Modal -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Submit Quiz?</h2>
+            <p id="modal-message">Are you sure you want to submit your quiz?</p>
+            <div class="modal-stats" id="modal-stats"></div>
+            <div class="modal-buttons">
+                <button id="modal-cancel" class="btn-nav">Cancel</button>
+                <button id="modal-confirm" class="btn-submit">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
