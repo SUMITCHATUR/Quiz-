@@ -2,16 +2,53 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 
+console.log("Starting server.js initialization..."); // Debug line to confirm Node starts
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data', 'submissions.json');
 
-// Ensure data directory exists
-if (!fs.existsSync(path.join(__dirname, 'data'))) {
-    fs.mkdirSync(path.join(__dirname, 'data'));
+// We will use an in-memory array as a fallback if disk is completely read-only on Render
+let fallbackSubmissions = [];
+let useFallbackParams = false;
+
+try {
+    // Ensure data directory exists
+    const dataDir = path.join(__dirname, 'data');
+    if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+    }
+    if (!fs.existsSync(DATA_FILE)) {
+        fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+    }
+} catch (err) {
+    console.error("Filesystem is likely read-only or permission denied. Enabling in-memory fallback.", err.message);
+    useFallbackParams = true;
 }
-if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+
+// Internal helper to get parsed submissions to handle potential FS issues gracefully
+function getSubmissions() {
+    if (useFallbackParams) return fallbackSubmissions;
+    try {
+        return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    } catch {
+        return fallbackSubmissions;
+    }
+}
+
+// Internal helper to save
+function saveSubmissions(subs) {
+    if (useFallbackParams) {
+        fallbackSubmissions = subs;
+        return;
+    }
+    try {
+        fs.writeFileSync(DATA_FILE, JSON.stringify(subs, null, 2));
+    } catch (e) {
+        console.error("Failed to write to file natively. Switch to fallback.", e.message);
+        useFallbackParams = true;
+        fallbackSubmissions = subs;
+    }
 }
 
 app.use(express.json());
@@ -144,7 +181,7 @@ app.get('/api/questions', (req, res) => {
 // Check if user already submitted
 app.post('/api/check-user', (req, res) => {
     const { email } = req.body;
-    const submissions = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const submissions = getSubmissions();
     const exists = submissions.find(s => s.email === email);
     res.json({ exists: !!exists });
 });
@@ -159,7 +196,7 @@ app.post('/api/submit', (req, res) => {
     }
 
     // Check duplicate
-    const submissions = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const submissions = getSubmissions();
     if (submissions.find(s => s.email === email)) {
         return res.status(409).json({ error: 'You have already submitted this quiz.' });
     }
@@ -200,7 +237,7 @@ app.post('/api/submit', (req, res) => {
     };
 
     submissions.push(submission);
-    fs.writeFileSync(DATA_FILE, JSON.stringify(submissions, null, 2));
+    saveSubmissions(submissions);
 
     res.json({ success: true, message: 'Response Recorded' });
 });
@@ -211,7 +248,7 @@ app.post('/api/admin/submissions', (req, res) => {
     if (password !== 'admin@quiz2026') {
         return res.status(401).json({ error: 'Invalid password' });
     }
-    const submissions = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const submissions = getSubmissions();
     res.json({ submissions, questions: QUESTIONS });
 });
 
@@ -221,7 +258,7 @@ app.post('/api/admin/clear', (req, res) => {
     if (password !== 'admin@quiz2026') {
         return res.status(401).json({ error: 'Invalid password' });
     }
-    fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+    saveSubmissions([]);
     res.json({ success: true });
 });
 
@@ -230,6 +267,6 @@ app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
-app.listen(PORT, () => {
-    console.log(`Quiz app running at http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Quiz app running successfully on port ${PORT}`);
 });
